@@ -1064,13 +1064,15 @@ function tone(hz, duration = 0.12, delay = 0) {
 }
 
 // Điện thoại cần một lần chạm để cho phép phát âm thanh.
-document.addEventListener("click", event => {
+document.addEventListener("click", async event => {
   const button = event.target.closest("button");
   if (!button || button.disabled) return;
 
   try {
     audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === "suspended") audioContext.resume();
+    if (audioContext.state !== "running") {
+  await audioContext.resume();
+}
 
     if (button.id === "cast") {
       tone(380);
