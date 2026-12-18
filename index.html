@@ -12,7 +12,6 @@
       --panel: #0b2635;
       --border: #22677a;
       --cyan: #35d6e9;
-      --mint: #6ee9c9;
       --gold: #ffd465;
       --text: #edfaff;
       --muted: #9cbbc9;
@@ -24,9 +23,7 @@
       margin: 0;
       min-height: 100vh;
       color: var(--text);
-      background:
-        radial-gradient(ellipse at 50% -100px, #154c62, transparent 560px),
-        var(--bg);
+      background: radial-gradient(ellipse at 50% -100px, #154c62, transparent 560px), var(--bg);
       font-family: system-ui, -apple-system, Arial, sans-serif;
     }
 
@@ -35,6 +32,7 @@
     button:disabled { cursor: not-allowed; opacity: .5; }
 
     .wrap { width: min(1040px, 100%); margin: auto; padding: 12px; }
+    .row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
 
     header {
       display: flex;
@@ -56,20 +54,10 @@
       background: linear-gradient(135deg, #16c9df, #70edc9);
       color: #053942;
       font-size: 29px;
-      box-shadow: 0 0 22px #1ecadc55;
     }
 
-    .brand strong {
-      display: block;
-      font-size: clamp(19px, 4vw, 27px);
-      line-height: 1.1;
-    }
-
-    .brand small {
-      color: var(--cyan);
-      letter-spacing: .17em;
-      font-size: 11px;
-    }
+    .brand strong { display: block; font-size: clamp(19px, 4vw, 27px); }
+    .brand small { color: var(--cyan); letter-spacing: .17em; font-size: 11px; }
 
     .coins {
       border: 1px solid #a17625;
@@ -93,7 +81,6 @@
     h2 { margin: 0 0 12px; font-size: 19px; }
     p { line-height: 1.5; }
     .muted { color: var(--muted); }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 
     .btn {
       min-height: 45px;
@@ -105,18 +92,9 @@
       font-weight: 800;
     }
 
-    .btn:active:not(:disabled) { transform: scale(.97); }
-
-    .btn.alt {
-      background: #164357;
-      border: 1px solid #438297;
-      color: #edffff;
-    }
-
-    .btn.gold {
-      background: linear-gradient(110deg, #e8a42c, #ffe078);
-      color: #322108;
-    }
+    .btn:active:not(:disabled) { scale: .97; }
+    .btn.alt { background: #164357; border: 1px solid #438297; color: #edffff; }
+    .btn.gold { background: linear-gradient(110deg, #e8a42c, #ffe078); color: #322108; }
 
     #auth { width: min(450px, 100%); margin: 35px auto; }
 
@@ -148,7 +126,6 @@
     .scene svg {
       display: block;
       width: 100%;
-      height: auto;
       aspect-ratio: 900 / 570;
     }
 
@@ -168,7 +145,6 @@
       border: 1px solid #72d8e596;
       border-radius: 20px;
       background: #031820d6;
-      backdrop-filter: blur(7px);
       font-size: 12px;
       font-weight: 750;
     }
@@ -188,11 +164,26 @@
       font-size: clamp(15px, 3.3vw, 21px);
     }
 
+    /* Cá bơi dùng translate riêng, không ghi đè vị trí SVG. */
+    .swim.one { animation: swim 8s infinite alternate ease-in-out; }
+    .swim.two { animation: swim 11s -4s infinite alternate ease-in-out; }
+    .swim.three { animation: swim 7s -2s infinite alternate ease-in-out; }
+    .swim.four { animation: swim 9s -5s infinite alternate ease-in-out; }
+
+    @keyframes swim {
+      from { translate: -18px 0; }
+      to { translate: 42px 0; }
+    }
+
+    #bubbles circle { animation: bubble 5s infinite linear; }
+    #bubbles circle:nth-child(2n) { animation-delay: -2s; }
+    @keyframes bubble { to { translate: 0 -42px; opacity: 0; } }
+
     #float, #fishingLine, #hookedFish, #rings { opacity: 0; }
 
     #float {
-      transform: translate(-250px, -150px);
-      transition: opacity .3s, transform .65s cubic-bezier(.2,.8,.2,1.2);
+      translate: -250px -150px;
+      transition: opacity .3s, translate .65s;
     }
 
     #fishingLine {
@@ -205,7 +196,7 @@
     .scene.bite #float,
     .scene.fight #float {
       opacity: 1;
-      transform: translate(0, 0);
+      translate: 0 0;
     }
 
     .scene.waiting #fishingLine,
@@ -222,54 +213,62 @@
       animation: ripple 1.6s infinite alternate;
     }
 
-    .scene.bite #float { animation: bite .22s infinite alternate; }
-    .scene.fight #float { animation: tug .34s infinite alternate; }
-    .scene.fight #hookedFish { opacity: 1; animation: tug .3s infinite alternate; }
+    @keyframes ripple { to { opacity: .2; } }
+
+    .scene.bite #float { animation: bobberBite .22s infinite alternate; }
+    .scene.fight #float { animation: bobberFight .34s infinite alternate; }
+
+    @keyframes bobberBite {
+      to { translate: 0 16px; rotate: 7deg; }
+    }
+
+    @keyframes bobberFight {
+      to { translate: 8px 7px; rotate: -6deg; }
+    }
+
+    /*
+      Cá cắn câu vẫn giữ transform="translate(575 330)" của SVG.
+      Chỉ chuyển động bằng translate, nên không bay lên trời.
+    */
+    .scene.bite #hookedFish {
+      opacity: 1;
+      animation: fishApproach .65s ease-out both;
+    }
+
+    .scene.fight #hookedFish {
+      opacity: 1;
+      animation: fishStruggle .35s infinite alternate;
+    }
+
+    @keyframes fishApproach {
+      from { translate: 85px 75px; opacity: .2; }
+      to { translate: 0 0; opacity: 1; }
+    }
+
+    @keyframes fishStruggle {
+      from { translate: -7px 5px; }
+      to { translate: 9px 15px; }
+    }
+
+    .scene.bite #splash {
+      opacity: 1;
+      animation: splash .5s ease-out infinite;
+    }
+
+    #splash { opacity: 0; transform-origin: 575px 283px; }
+
+    @keyframes splash {
+      from { scale: .7; opacity: .9; }
+      to { scale: 1.45; opacity: 0; }
+    }
 
     .scene.bite #rodGroup,
     .scene.fight #rodGroup {
-      animation: bend .35s infinite alternate;
+      animation: rodBend .35s infinite alternate;
     }
 
-    .swim.one { animation: swim 8s infinite alternate ease-in-out; }
-    .swim.two { animation: swim 11s -4s infinite alternate ease-in-out; }
-    .swim.three { animation: swim 7s -2s infinite alternate ease-in-out; }
-    .swim.four { animation: swim 9s -5s infinite alternate ease-in-out; }
-
-    #bubbles circle { animation: bubble 5s infinite linear; }
-    #bubbles circle:nth-child(2n) { animation-delay: -2s; }
-    #bubbles circle:nth-child(3n) { animation-delay: -3.5s; }
-
-    #biteAnimation { opacity: 0; pointer-events: none; }
-.scene.bite #biteAnimation { opacity: 1; }
-
-.scene.bite #attackFish {
-  animation: attackFish .7s ease-in forwards;
-}
-.scene.bite #splash {
-  animation: splash .65s ease-out infinite;
-}
-
-@keyframes attackFish {
-  from { transform: translate(110px, 100px) rotate(-8deg); opacity: .3; }
-  to   { transform: translate(0, 0) rotate(-25deg); opacity: 1; }
-}
-@keyframes splash {
-  from { transform: scale(.3); opacity: 1; }
-  to   { transform: scale(1.6); opacity: 0; }
-}@keyframes swim {
-  from { translate: 0 0; }
-  to { translate: 50px 0; }
- }
-}
-    @keyframes bite { to { transform: translateY(18px) rotate(7deg); } }
-    @keyframes tug { to { transform: translate(9px, 7px) rotate(-6deg); } }
-    @keyframes bend {
-      to { transform: rotate(2deg); transform-origin: 215px 255px; }
-    }
-    @keyframes ripple { to { opacity: .2; } }
-    @keyframes bubble {
-      to { transform: translateY(-42px); opacity: 0; }
+    @keyframes rodBend {
+      to { rotate: 2deg; transform-origin: 215px 255px; }
     }
 
     .bar {
@@ -286,11 +285,7 @@
       transition: width .2s;
     }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-    }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
 
     .stat {
       padding: 13px;
@@ -307,12 +302,7 @@
       font-size: 22px;
     }
 
-    .columns {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
+    .columns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     .columns .card { margin-bottom: 0; }
 
     select {
@@ -331,7 +321,6 @@
 
     @media (max-width: 690px) {
       .columns { grid-template-columns: 1fr; }
-      .scene svg { min-height: 370px; object-fit: cover; }
       .wrap { padding: 10px; }
     }
 
@@ -340,11 +329,7 @@
         animation-duration: .01ms !important;
         transition-duration: .01ms !important;
       }
-.scene.bite #hookedFish,
-.scene.fight #hookedFish {
-  opacity: 1;
-  animation: none;
-}    }
+    }
   </style>
 </head>
 <body>
@@ -363,13 +348,9 @@
   <section id="auth" class="card">
     <h2>Tài khoản ngư thủ</h2>
     <p class="muted">Đăng ký bằng tên tài khoản và mật khẩu. Không cần Gmail.</p>
-    <input id="usernameInput"
-           placeholder="Tên tài khoản: 3–20 chữ/số/_"
-           autocomplete="username"
-           autocapitalize="none"
-           spellcheck="false">
-    <input id="passwordInput"
-           type="password"
+    <input id="usernameInput" placeholder="Tên tài khoản: 3–20 chữ/số/_"
+           autocomplete="username" autocapitalize="none" spellcheck="false">
+    <input id="passwordInput" type="password"
            placeholder="Mật khẩu: ít nhất 8 ký tự"
            autocomplete="current-password">
     <div class="row">
@@ -386,9 +367,8 @@
     </div>
 
     <div id="scene" class="scene">
-      <svg viewBox="0 0 900 570"
-           role="img"
-           aria-label="Hồ câu đêm có thuyền, cần câu, phao và cá bơi dưới nước">
+      <svg viewBox="0 0 900 570" role="img"
+           aria-label="Hồ câu đêm có thuyền, phao và cá dưới nước">
         <defs>
           <linearGradient id="sky" x2="0" y2="1">
             <stop stop-color="#04111e"/>
@@ -403,9 +383,7 @@
             <stop stop-color="#176c82"/>
             <stop offset="1" stop-color="#062a3b"/>
           </linearGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="15"/>
-          </filter>
+          <filter id="glow"><feGaussianBlur stdDeviation="15"/></filter>
           <pattern id="stars" width="133" height="86"
                    patternUnits="userSpaceOnUse">
             <circle cx="17" cy="18" r="1.5" fill="#d8f7ff" opacity=".72"/>
@@ -421,8 +399,7 @@
 
         <path d="M0 273 95 219 168 244 260 203 349 250
                  462 220 557 251 685 209 774 247 900 219
-                 V304 H0Z"
-              fill="#061a28"/>
+                 V304 H0Z" fill="#061a28"/>
         <rect x="0" y="273" width="900" height="297" fill="url(#water)"/>
         <path d="M699 278 H745 L795 570 H619Z"
               fill="#b9f7ff" opacity=".07"/>
@@ -431,7 +408,7 @@
         <path d="M0 415 Q220 406 450 415 T900 412"
               fill="none" stroke="#8be9eb" opacity=".13" stroke-width="2"/>
 
-        <!-- Cá có thân, đuôi, vây và mắt -->
+        <!-- Cá dưới mặt nước: giữ nguyên vị trí của SVG khi bơi -->
         <g class="swim one" transform="translate(136 371)"
            fill="#65c8d3" opacity=".83">
           <path d="M0 0 Q37 -27 78 0 Q37 27 0 0Z
@@ -488,43 +465,29 @@
         <circle cx="146" cy="237" r="21" fill="#ffd464"
                 opacity=".4" filter="url(#glow)"/>
 
-        <!-- Cần câu: hình thái thay theo cấp -->
+        <!-- Cần câu -->
         <g id="rodGroup">
-          <path id="rodBody"
-                d="M214 255 Q291 199 365 104"
-                fill="none"
-                stroke="#70d8da"
-                stroke-width="6"
+          <path id="rodBody" d="M214 255 Q291 199 365 104"
+                fill="none" stroke="#70d8da" stroke-width="6"
                 stroke-linecap="round"/>
           <path d="M219 250 Q293 194 367 104"
-                fill="none"
-                stroke="#d4fcff"
-                stroke-width="2"
+                fill="none" stroke="#d4fcff" stroke-width="2"
                 opacity=".65"/>
           <circle id="rodTip" cx="366" cy="104" r="5" fill="#aefbff"/>
           <circle cx="317" cy="168" r="5"
                   fill="none" stroke="#d4fcff" stroke-width="2"/>
-          <path id="rodAura"
-                d="M223 245 Q292 190 359 108"
-                fill="none"
-                stroke="#74d9df"
-                stroke-width="12"
-                opacity="0"
-                filter="url(#glow)"/>
+          <path id="rodAura" d="M223 245 Q292 190 359 108"
+                fill="none" stroke="#74d9df" stroke-width="12"
+                opacity="0" filter="url(#glow)"/>
           <path id="rodDecoration"
                 d="M235 239 L246 219 L252 229 L263 208"
-                fill="none"
-                stroke="#aefbff"
-                stroke-width="3"
+                fill="none" stroke="#aefbff" stroke-width="3"
                 opacity="0"/>
         </g>
 
-        <!-- Dây nối từ đầu cần tới phao -->
-        <path id="fishingLine"
-              d="M366 104 Q450 302 575 275"
-              fill="none"
-              stroke="#e1faff"
-              stroke-width="2.7"
+        <!-- Dây câu -->
+        <path id="fishingLine" d="M366 104 Q450 302 575 275"
+              fill="none" stroke="#e1faff" stroke-width="2.7"
               stroke-linecap="round"/>
 
         <g id="rings" fill="none" stroke="#a5faf4" stroke-width="3">
@@ -532,37 +495,20 @@
           <ellipse cx="575" cy="283" rx="70" ry="12" opacity=".5"/>
         </g>
 
-        <!-- Phao có ăng-ten, thân đỏ, phần trắng và đáy nhọn -->
+        <!-- Phao: đoạn này đã sửa lại, không có mã cá chèn giữa path -->
         <g id="float">
           <path d="M575 242 V261" stroke="#e9fdff" stroke-width="4"/>
           <circle cx="575" cy="241" r="4" fill="#ffe685"/>
-          <path d="M555 271 Q555 252 575 251 Q595 252 595 271<!-- Cá lao tới phao và nước bắn khi cắn câu -->
-<g id="biteAnimation">
-  <g id="attackFish" transform="translate(575 330)" fill="#76e9d3">
-    <path d="M-44 0 Q-8 -29 35 0 Q-8 29 -44 0Z
-             M29 0 57 -23 52 0 57 23Z"
-          stroke="#d5fff5" stroke-width="2"/>
-    <path d="M-5 -22 5 -38 17 -20Z"/>
-    <circle cx="-24" cy="-3" r="4" fill="#082637"/>
-  </g>
-  <g id="splash" fill="none" stroke="#b8faff"
-     stroke-width="4" style="transform-origin:575px 283px">
-    <path d="M548 277 Q540 260 532 258"/>
-    <path d="M602 277 Q610 260 618 258"/>
-    <path d="M557 261 L550 245"/>
-    <path d="M593 261 L600 245"/>
-    <ellipse cx="575" cy="284" rx="32" ry="7"/>
-  </g>
-</g>
+          <path d="M555 271 Q555 252 575 251 Q595 252 595 271
                    L593 284 Q590 301 575 303 Q560 301 557 284Z"
                 fill="#f36c7a" stroke="#e3faff" stroke-width="3"/>
           <path d="M557 277 H593 Q590 299 575 303
-                   Q560 299 557 277Z"
-                fill="#effbff"/>
+                   Q560 299 557 277Z" fill="#effbff"/>
           <path d="M570 303 575 311 580 303"
                 fill="#aee8f2" stroke="#e3faff" stroke-width="2"/>
         </g>
 
+        <!-- Cá lao đến phao khi cắn, nhưng luôn ở dưới mặt nước -->
         <g id="hookedFish" transform="translate(575 330)"
            fill="#6ce4d2">
           <path d="M-44 0 Q-8 -29 35 0 Q-8 29 -44 0Z
@@ -570,6 +516,15 @@
                 stroke="#cafff3" stroke-width="2"/>
           <path d="M-5 -22 5 -38 17 -20Z"/>
           <circle cx="-24" cy="-3" r="4" fill="#082637"/>
+        </g>
+
+        <!-- Nước bắn khi cá cắn phao -->
+        <g id="splash" fill="none" stroke="#b8faff" stroke-width="4">
+          <path d="M548 277 Q540 260 532 258"/>
+          <path d="M602 277 Q610 260 618 258"/>
+          <path d="M557 261 L550 245"/>
+          <path d="M593 261 L600 245"/>
+          <ellipse cx="575" cy="284" rx="32" ry="7"/>
         </g>
       </svg>
 
@@ -580,12 +535,8 @@
 
       <div class="actions">
         <button id="cast" class="btn">〰 THẢ CÂU</button>
-        <button id="hook" class="btn gold" style="display:none">
-          GIẬT CẦN!
-        </button>
-        <button id="pull" class="btn" style="display:none">
-          KÉO DÂY!
-        </button>
+        <button id="hook" class="btn gold" style="display:none">GIẬT CẦN!</button>
+        <button id="pull" class="btn" style="display:none">KÉO DÂY!</button>
       </div>
     </div>
 
@@ -611,7 +562,6 @@
           <div id="bag">Chưa có cá.</div>
           <p><button id="sell" class="btn gold">Bán cá</button></p>
         </section>
-
         <section class="card">
           <h2>Chọn vùng câu</h2>
           <select id="zoneSelect"></select>
@@ -625,19 +575,15 @@
           <p id="rodText" class="muted"></p>
           <button id="upgrade" class="btn">Nâng cấp</button>
         </section>
-
         <section class="card">
           <h2>Nhiệm vụ ngày</h2>
           <p id="quest"></p>
           <button id="claim" class="btn">Nhận 100 xu</button>
         </section>
-
         <section class="card">
           <h2>BXH chung</h2>
           <table id="leaderboard"></table>
-          <p>
-            <button id="reloadBoard" class="btn alt">Làm mới BXH</button>
-          </p>
+          <p><button id="reloadBoard" class="btn alt">Làm mới BXH</button></p>
         </section>
       </div>
     </div>
@@ -648,16 +594,12 @@
   import { createClient } from
     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-  // Chỉ thay DAN_PUBLISHABLE_KEY. Không dán Secret key.
   const SUPABASE_URL = "https://qiyvvuzkyaubrvuyoyad.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_bwOEpGQ6mfQ_LD5VuckySA_IhaANhC-";
+  const SUPABASE_KEY = "DAN_PUBLISHABLE_KEY";
 
   const $ = id => document.getElementById(id);
   const db = createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true
-    }
+    auth: { persistSession: true, autoRefreshToken: true }
   });
 
   const zones = [
@@ -685,13 +627,8 @@
   let biteTimer;
   let escapeTimer;
 
-  function note(text) {
-    $("notice").textContent = text;
-  }
-
-  function authNote(text) {
-    $("authNotice").textContent = text;
-  }
+  function note(text) { $("notice").textContent = text; }
+  function authNote(text) { $("authNotice").textContent = text; }
 
   function clearFishingTimers() {
     clearTimeout(biteTimer);
@@ -714,7 +651,6 @@
     if (data.session) return;
 
     const result = await db.auth.signInAnonymously();
-
     if (result.error) {
       throw new Error(
         "Không tạo được phiên thiết bị. Kiểm tra đã bật " +
@@ -729,7 +665,6 @@
       p_username: username,
       p_password: password
     });
-
     if (error) throw error;
     return data;
   }
@@ -739,7 +674,6 @@
       p_action: action,
       p_value: value
     });
-
     if (error) throw error;
     return data;
   }
@@ -757,7 +691,6 @@
   function scheduleBite(delay, reaction) {
     biteTimer = setTimeout(() => {
       if (phase !== "waiting") return;
-
       phase = "bite";
       note("Phao chìm mạnh! GIẬT CẦN NGAY!");
       render();
@@ -783,8 +716,7 @@
 
     if (player.phase === "waiting" && player.bite_at) {
       const biteAt = new Date(player.bite_at).getTime();
-      const reaction =
-        2200 + Math.min(Number(player.rod) || 1, 10) * 300;
+      const reaction = 2200 + Math.min(Number(player.rod) || 1, 10) * 300;
 
       if (now >= biteAt + reaction) {
         phase = "idle";
@@ -795,7 +727,6 @@
         phase = "waiting";
         scheduleBite(biteAt - now, reaction);
       }
-
       return;
     }
 
@@ -840,7 +771,6 @@
     $("cast").style.display = phase === "idle" ? "" : "none";
     $("hook").style.display = phase === "bite" ? "" : "none";
     $("pull").style.display = phase === "fight" ? "" : "none";
-
     $("cast").disabled = busy;
     $("hook").disabled = busy;
     $("pull").disabled = busy;
@@ -858,7 +788,6 @@
       ? "Đã đạt cấp tối đa"
       : "Nâng lên cấp " + (level + 1) +
         " · " + level * 75 + " xu";
-
     $("upgrade").disabled =
       busy || level >= 10 || Number(player.coins) < level * 75;
 
@@ -866,13 +795,11 @@
       Math.min(Number(player.quest_count) || 0, 5) +
       "/5 con cá hôm nay" +
       (player.quest_claimed ? " — đã nhận thưởng" : "");
-
     $("claim").disabled =
       busy || player.quest_claimed ||
       Number(player.quest_count) < 5;
 
     $("zoneSelect").replaceChildren();
-
     zones.forEach((entry, index) => {
       const option = document.createElement("option");
       option.value = index;
@@ -884,7 +811,6 @@
       option.selected = index === zone;
       $("zoneSelect").append(option);
     });
-
     $("zoneSelect").disabled = busy || phase !== "idle";
   }
 
@@ -907,7 +833,6 @@
     }
 
     const heading = table.insertRow();
-
     ["Hạng", "Ngư thủ", "Điểm"].forEach(label => {
       const cell = document.createElement("th");
       cell.textContent = label;
@@ -927,27 +852,19 @@
     showGame();
     refreshBoard();
 
-    if (phase === "waiting") {
-      note("Phao đã xuống nước. Đang đợi cá...");
-    } else if (phase === "bite") {
-      note("Phao đang chìm! GIẬT CẦN NGAY!");
-    } else if (phase === "fight") {
-      note("Cá đang vùng vẫy! Kéo dây!");
-    } else {
-      note("Hãy thả câu để bắt đầu.");
-    }
+    if (phase === "waiting") note("Phao đã xuống nước. Đang đợi cá...");
+    else if (phase === "bite") note("Phao đang chìm! GIẬT CẦN NGAY!");
+    else if (phase === "fight") note("Cá đang vùng vẫy! Kéo dây!");
+    else note("Hãy thả câu để bắt đầu.");
   }
 
   async function initialize() {
     try {
       if (SUPABASE_KEY === "DAN_PUBLISHABLE_KEY") {
-        throw new Error(
-          "Bạn chưa điền Publishable key vào index.html."
-        );
+        throw new Error("Bạn chưa điền Publishable key vào index.html.");
       }
 
       await ensureDeviceSession();
-
       const session = await account("session");
 
       if (session.logged_in) {
@@ -965,8 +882,7 @@
   async function submitAccount(mode) {
     if (busy) return;
 
-    const username =
-      $("usernameInput").value.trim().toLowerCase();
+    const username = $("usernameInput").value.trim().toLowerCase();
     const password = $("passwordInput").value;
 
     if (!/^[a-z0-9_]{3,20}$/.test(username) ||
@@ -985,7 +901,6 @@
 
     try {
       await ensureDeviceSession();
-
       const result = await account(mode, username, password);
 
       if (!result.ok) {
@@ -1005,13 +920,8 @@
     }
   }
 
-  $("register").addEventListener("click", () => {
-    submitAccount("register");
-  });
-
-  $("login").addEventListener("click", () => {
-    submitAccount("login");
-  });
+  $("register").addEventListener("click", () => submitAccount("register"));
+  $("login").addEventListener("click", () => submitAccount("login"));
 
   $("logout").addEventListener("click", async () => {
     if (busy) return;
@@ -1068,7 +978,6 @@
         phase = "idle";
         player.phase = "idle";
       }
-
       note(result.message);
     } catch (error) {
       note(error.message);
@@ -1126,22 +1035,12 @@
     }
   }
 
-  $("sell").addEventListener("click", () => {
-    simpleAction("sell");
-  });
-
-  $("upgrade").addEventListener("click", () => {
-    simpleAction("upgrade");
-  });
-
-  $("claim").addEventListener("click", () => {
-    simpleAction("claim");
-  });
-
+  $("sell").addEventListener("click", () => simpleAction("sell"));
+  $("upgrade").addEventListener("click", () => simpleAction("upgrade"));
+  $("claim").addEventListener("click", () => simpleAction("claim"));
   $("zoneSelect").addEventListener("change", event => {
     simpleAction("zone", Number(event.target.value));
   });
-
   $("reloadBoard").addEventListener("click", refreshBoard);
 
   initialize();
