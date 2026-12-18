@@ -240,7 +240,24 @@
     #bubbles circle:nth-child(2n) { animation-delay: -2s; }
     #bubbles circle:nth-child(3n) { animation-delay: -3.5s; }
 
-    @keyframes swim { to { transform: translateX(50px); } }
+    #biteAnimation { opacity: 0; pointer-events: none; }
+.scene.bite #biteAnimation { opacity: 1; }
+
+.scene.bite #attackFish {
+  animation: attackFish .7s ease-in forwards;
+}
+.scene.bite #splash {
+  animation: splash .65s ease-out infinite;
+}
+
+@keyframes attackFish {
+  from { transform: translate(110px, 100px) rotate(-8deg); opacity: .3; }
+  to   { transform: translate(0, 0) rotate(-25deg); opacity: 1; }
+}
+@keyframes splash {
+  from { transform: scale(.3); opacity: 1; }
+  to   { transform: scale(1.6); opacity: 0; }
+}@keyframes swim { to { transform: translateX(50px); } }
     @keyframes bite { to { transform: translateY(18px) rotate(7deg); } }
     @keyframes tug { to { transform: translate(9px, 7px) rotate(-6deg); } }
     @keyframes bend {
@@ -511,7 +528,24 @@
         <g id="float">
           <path d="M575 242 V261" stroke="#e9fdff" stroke-width="4"/>
           <circle cx="575" cy="241" r="4" fill="#ffe685"/>
-          <path d="M555 271 Q555 252 575 251 Q595 252 595 271
+          <path d="M555 271 Q555 252 575 251 Q595 252 595 271<!-- Cá lao tới phao và nước bắn khi cắn câu -->
+<g id="biteAnimation">
+  <g id="attackFish" transform="translate(575 330)" fill="#76e9d3">
+    <path d="M-44 0 Q-8 -29 35 0 Q-8 29 -44 0Z
+             M29 0 57 -23 52 0 57 23Z"
+          stroke="#d5fff5" stroke-width="2"/>
+    <path d="M-5 -22 5 -38 17 -20Z"/>
+    <circle cx="-24" cy="-3" r="4" fill="#082637"/>
+  </g>
+  <g id="splash" fill="none" stroke="#b8faff"
+     stroke-width="4" style="transform-origin:575px 283px">
+    <path d="M548 277 Q540 260 532 258"/>
+    <path d="M602 277 Q610 260 618 258"/>
+    <path d="M557 261 L550 245"/>
+    <path d="M593 261 L600 245"/>
+    <ellipse cx="575" cy="284" rx="32" ry="7"/>
+  </g>
+</g>
                    L593 284 Q590 301 575 303 Q560 301 557 284Z"
                 fill="#f36c7a" stroke="#e3faff" stroke-width="3"/>
           <path d="M557 277 H593 Q590 299 575 303
