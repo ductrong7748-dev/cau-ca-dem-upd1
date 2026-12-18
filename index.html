@@ -1040,7 +1040,71 @@
     simpleAction("zone", Number(event.target.value));
   });
   $("reloadBoard").addEventListener("click", refreshBoard);
+// Âm thanh game — không cần file MP3
+let audioContext;
+let lastSoundPhase = "idle";
+let lastCatchText = "";
 
+function tone(hz, duration = 0.12, delay = 0) {
+  if (!audioContext) return;
+
+  const start = audioContext.currentTime + delay;
+  const sound = audioContext.createOscillator();
+  const volume = audioContext.createGain();
+
+  sound.type = "sine";
+  sound.frequency.setValueAtTime(hz, start);
+  volume.gain.setValueAtTime(0.07, start);
+  volume.gain.exponentialRampToValueAtTime(0.001, start + duration);
+
+  sound.connect(volume);
+  volume.connect(audioContext.destination);
+  sound.start(start);
+  sound.stop(start + duration);
+}
+
+// Điện thoại cần một lần chạm để cho phép phát âm thanh.
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+
+  try {
+    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") audioContext.resume();
+
+    if (button.id === "cast") {
+      tone(380);
+      tone(230, 0.2, 0.12);
+    } else if (button.id === "hook") {
+      tone(720, 0.18);
+    } else if (button.id === "pull") {
+      tone(320, 0.08);
+    }
+  } catch (_) {
+    // Không hỗ trợ âm thanh thì game vẫn chơi được.
+  }
+}, true);
+
+// Cá cắn câu.
+new MutationObserver(() => {
+  const biting = $("scene").classList.contains("bite");
+  if (biting && lastSoundPhase !== "bite") {
+    tone(780);
+    tone(980, 0.18, 0.13);
+  }
+  lastSoundPhase = biting ? "bite" : "other";
+}).observe($("scene"), { attributes: true, attributeFilter: ["class"] });
+
+// Bắt được cá.
+new MutationObserver(() => {
+  const text = $("notice").textContent;
+  if (text.startsWith("Bắt được") && text !== lastCatchText) {
+    tone(520);
+    tone(660, 0.14, 0.14);
+    tone(880, 0.23, 0.29);
+  }
+  lastCatchText = text;
+}).observe($("notice"), { childList: true, subtree: true });
   initialize();
 </script>
 </body>
