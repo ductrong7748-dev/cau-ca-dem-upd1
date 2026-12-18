@@ -257,7 +257,10 @@
 @keyframes splash {
   from { transform: scale(.3); opacity: 1; }
   to   { transform: scale(1.6); opacity: 0; }
-}@keyframes swim { to { transform: translateX(50px); } }
+}@keyframes swim {
+  from { translate: 0 0; }
+  to { translate: 50px 0; }
+}
     @keyframes bite { to { transform: translateY(18px) rotate(7deg); } }
     @keyframes tug { to { transform: translate(9px, 7px) rotate(-6deg); } }
     @keyframes bend {
